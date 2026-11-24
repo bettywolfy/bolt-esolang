@@ -1,18 +1,25 @@
 # Bolt esolang
 
+* `@` push a random bit to the stack
+* `^` duplicates the top of stack
+  > `24 ^` → `24 24`
+* `:` flips the last 2 items on the stack
+  > `2 3 :` → `3 2`
+* `; a b` swap the a-th item with the b-th (both from top to bottom)
+  > `1 2 0  2 3 ;` → `2 1 0`
 * `<` moves a item to bottom of stack with depth based on last item of stack
-  > `0 0 A 3 <` → `A 0 0`
+  > `0 0 2  3 <` → `2 0 0`
 * `.` reverses the order of the last n items of the stack with n being the last item on stack
-  > `3 2 1 3 .` → `1 2 3`
+  > `3 2 1  3 .` → `1 2 3`
 
 
 ### arithmetic
+* `[0-9]+` numbers are pushed to the stack immediately
 * `` ` `` turns the top of stack stack into its signal (either -1, 0, or 1)
 * `~` turns the top of stack into 1 if it is 0, and 0 otherwise
 * `+`, `-`, `/`, `*`, `%` : performs their respective operations on the last two items in the stack
   > `3 4 +` → `7`\
   > `6 2 /` → `3`
-
 
 ### code group
 * `(...)` executes ... once; it "eats" the items stored by a `&` and wait until the last command inside itself is executed to put them back into the stack
