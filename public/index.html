@@ -1,4 +1,8 @@
 <!--
+  ### bolt v0.5.3
+  - added repeat statement: `4 { "hi" }` prints "hi" 4 times.
+  - added stack size check for the 'v' operator.
+  
   ### bolt v0.5.2 (unstable)
   - eso renamed to bolt.
   
@@ -12,7 +16,7 @@
   
   ### eso v0.5.1 (unstable)
   - changed some error messages
-  - bugfix: @ is not a valid operation for & anymore    
+  - bugfix: @ is not a valid operation for & anymore
   
   ### eso v0.5 (unstable)
   - | (abs) removed in favor of ` (sign), use ^`* instead.
@@ -163,7 +167,7 @@ function prompt(stdout) {
 /* bolt interpreter */
 function parseCode(code) {
   const valid_syms = "$#!?+-*/%~`^v&:;.@><o";
-  const all_valid_syms = valid_syms+"¢[]()0123456789\"'\\";
+  const all_valid_syms = valid_syms+"¢[](){}0123456789\"'\\";
   const macros = new Map();
   
   let idx = 0;
@@ -240,6 +244,22 @@ function parseCode(code) {
       }
       ++idx;
       tokens.push({ type: "group", body, raw });
+      return;
+    }
+    
+    if(code[idx]==="{") {
+      const start = idx++;
+      
+      const body = [];
+      while(idx<code.length && code[idx]!=="}") {
+        parseNext(body);
+      }
+      const raw = code.slice(start, idx+1);
+      if(code[idx]!=="}") {
+        throw new SyntaxError("unmatched pair of braces → "+raw);
+      }
+      ++idx;
+      tokens.push({ type: "repeat", body, raw });
       return;
     }
     
@@ -358,6 +378,18 @@ async function runCode(code) {
         }
         return;
       }
+      case "repeat": {
+        if(!stack.length) {
+          throw new Error("expected count value");
+        }
+        let u = stack.pop();
+        while(u--) {
+          for(const op2 of op.body) {
+            await interpret(op2);
+          }
+        }
+        return;
+      }
       case "group": {
         const backup = stored;
         stored = [];
@@ -446,6 +478,9 @@ async function runCode(code) {
         stack.push(BigInt((2*Math.random())|0));
         return;
       case "v":
+        if(!stack.length) {
+          throw new Error("can't pop empty stack");
+        }
         stack.pop();
         break;
       case "&": {
@@ -548,7 +583,7 @@ async function runCode(code) {
 
 window.onload = () => {
   /* changelog */
-  elt_code.placeholder = "### bolt v0.5.2 (unstable)\n\n- eso renamed to bolt.";
+  elt_code.placeholder = "### bolt v0.5.3\n\n- added repeat statement: `4 { \"hi\" }` prints \"hi\" 4 times.\n- added stack size check for the 'v' operator.";
   elt_code.placeholder += "\n\n\n- view source for complete changelog.";
   
   /* create code samples */
