@@ -25,7 +25,7 @@
 * `(...)` executes ... once; it "eats" the items stored by a `&` and wait until the last command inside itself is executed to put them back into the stack
   > `1 2 3 &(+3*)` → `9 3`
 * `[...]` executes ... while there is still items on stack and the current item on top of stack is not 0
-
+* `{...}` pops the value (n) from stack and then repeats ... n times
 
 ### stdout
 * `$` pops and prints the top of the stack as a Unicode character
